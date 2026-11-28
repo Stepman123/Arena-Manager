@@ -12,6 +12,7 @@
 // @grant        GM_xmlhttpRequest
 // @connect      api.github.com
 // @connect      raw.githubusercontent.com
+// @connect      datasets-server.huggingface.co
 // @run-at       document-idle
 // @license MIT
 // @downloadURL https://update.greasyfork.org/scripts/563029/Arena%20Manager.user.js
@@ -30,6 +31,8 @@
     const LOGO_CACHE_KEY = 'arena_manager_logos';
     const ICON_ORG_MAP_KEY = 'arena_manager_icon_org_map';
     const LOGO_BASE_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/Organization%20Logos/`;
+	const HF_ARENA_TEXT_URL = 'https://datasets-server.huggingface.co/rows?dataset=lmarena-ai%2Fleaderboard-dataset&config=text_style_control&split=latest';
+	const HF_ARENA_SEARCH_URL = 'https://datasets-server.huggingface.co/rows?dataset=lmarena-ai%2Fleaderboard-dataset&config=search&split=latest';
 
     // ==================== 1. 国际化系统 ====================
     const I18N = {
@@ -209,7 +212,9 @@
                 invalidSyncInterval: '同步间隔必须是1-60之间的整数',
                 compact: '紧凑',
                 grid: '网格',
-                list: '列表'
+                list: '列表',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'en': {
@@ -388,7 +393,9 @@
                 invalidSyncInterval: 'Sync interval must be 1-60',
                 compact: 'Compact',
                 grid: 'Grid',
-                list: 'List'
+                list: 'List',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'zh-TW': {
@@ -567,7 +574,9 @@
                 invalidSyncInterval: '同步間隔必須是1-60之間的整數',
                 compact: '緊湊',
                 grid: '網格',
-                list: '列表'
+                list: '列表',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'ja': {
@@ -746,7 +755,9 @@
                 invalidSyncInterval: '同期間隔は1〜60の整数である必要があります',
                 compact: 'コンパクト',
                 grid: 'グリッド',
-                list: 'リスト'
+                list: 'リスト',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'ko': {
@@ -925,7 +936,9 @@
                 invalidSyncInterval: '동기화 간격은 1-60 사이의 정수여야 합니다',
                 compact: '컴팩트',
                 grid: '그리드',
-                list: '리스트'
+                list: '리스트',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'es': {
@@ -1104,7 +1117,9 @@
                 invalidSyncInterval: 'El intervalo debe ser entre 1-60',
                 compact: 'Compacto',
                 grid: 'Cuadrícula',
-                list: 'Lista'
+                list: 'Lista',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'fr': {
@@ -1283,7 +1298,9 @@
                 invalidSyncInterval: 'L\'intervalle doit être entre 1-60',
                 compact: 'Compact',
                 grid: 'Grille',
-                list: 'Liste'
+                list: 'Liste',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'de': {
@@ -1462,7 +1479,9 @@
                 invalidSyncInterval: 'Intervall muss zwischen 1-60 liegen',
                 compact: 'Kompakt',
                 grid: 'Raster',
-                list: 'Liste'
+                list: 'Liste',
+				ratingDesc: 'Rating (High to Low)',
+				ratingAsc: 'Rating (Low to High)'
             }
         },
         'ru': {
@@ -1641,7 +1660,9 @@
                 invalidSyncInterval: 'Интервал должен быть от 1 до 60',
                 compact: 'Компактный',
                 grid: 'Сетка',
-                list: 'Список'
+                list: 'Список',
+				ratingDesc: 'Рейтинг (высокий → низкий)',
+				ratingAsc: 'Рейтинг (низкий → высокий)'
             }
         }
     };
@@ -1732,7 +1753,7 @@
         { patterns: [/^athene/i], company: 'NexusFlow', icon: '🔗' },
         { patterns: [/^openhermes/i], company: 'NousResearch', icon: '' },
         { patterns: [/^nvidia/i, /^nemotron/i], company: 'Nvidia', icon: '💚' },
-        { patterns: [/^gpt/i, /^o3/i, /^o4/i, /^chatgpt/i, /^dall-e/i, /^sora/i], company: 'OpenAI', icon: '🟢' },
+		{ patterns: [/^gpt/i, /^o3/i, /^o4/i, /^chatgpt/i, /^dall-e/i, /^sora/i], company: 'OpenAI', icon: '✳️' },
         { patterns: [/^oasst/i], company: 'OpenAssistant', icon: '' },
         { patterns: [/^openchat/i], company: 'OpenChat', icon: '🧿' },
         { patterns: [/^ppl/i, /^perplexity/i, /^sonar/i], company: 'Perplexity AI', icon: '❓' },
@@ -1758,7 +1779,7 @@
         { patterns: [/^starling/i], company: 'UC Berkeley', icon: '' },
         { patterns: [/^solar/i], company: 'Upstage AI', icon: '' },
         { patterns: [/^guanaco/i], company: 'UW', icon: '' },
-        { patterns: [/^grok/i], company: 'SpaceXAI', icon: '⚫' },
+        { patterns: [/^grok/i], company: 'xAI', icon: '𝕏' },
         { patterns: [/^mimo/i], company: 'Xiaomi', icon: '🍊' },
         { patterns: [/^glm/i], company: 'Z.ai', icon: '🔮' }
     ];
@@ -1851,7 +1872,9 @@
             if (!this.data.models) this.data.models = {};
             if (!this.data.orgOrder) this.data.orgOrder = {};
             if (!this.data.settings) this.data.settings = {};
+			if (!this.data.settings.sortBy) this.data.settings.sortBy = 'rating-desc';
             if (!this.data.orgSvg) this.data.orgSvg = {};
+            if (!this.data.settings.lastRatingUpdate) this.data.settings.lastRatingUpdate = 0;
             if (!this.data.iconOrgMap) this.data.iconOrgMap = JSON.parse(GM_getValue(ICON_ORG_MAP_KEY) || '{}');
             if (this.data.settings.showNewAlert === undefined) this.data.settings.showNewAlert = true;
             if (this.data.settings.defaultVisible === undefined) this.data.settings.defaultVisible = true;
@@ -2142,7 +2165,8 @@
 
             return {
                 visible: this.data.settings.defaultVisible, company, icon, companyManual: false,
-                modes: [mode], starred: false, isNew: true, vision, note: ''
+                modes: [mode], starred: false, isNew: true, vision, note: '',
+				ratings: {}
             };
         }
 
@@ -2157,6 +2181,7 @@
             fresh.modes = model.modes;
             fresh.vision = model.vision;
             fresh.note = model.note || '';
+            fresh.ratings = model.ratings || {};
             this.data.models[name] = fresh;
             this.save();
         }
@@ -2213,7 +2238,182 @@
                 console.warn('[Arena Manager] 远程配置加载失败，使用内置配置', e);
             }
         }
-    }
+async updateRatings(force = false) {
+			const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+			const now = Date.now();
+
+			const fetchJson = (url) => new Promise((resolve) => {
+				GM_xmlhttpRequest({
+					method: 'GET',
+					url: url,
+					timeout: 15000,
+					onload: (res) => {
+						if (res.status >= 200 && res.status < 300) {
+							try { resolve(JSON.parse(res.responseText)); } catch (e) { resolve(null); }
+						} else {
+							resolve(null);
+						}
+					},
+					onerror: (e) => {
+						console.error('[Arena Manager] Ошибка запроса к HF:', e);
+						resolve(null);
+					},
+					ontimeout: () => resolve(null)
+				});
+			});
+
+			// 1. ПРОВЕРКА КЭША (v: 2 автоматически обновит старый обрезанный кэш)
+			const needDownload = force ||
+				!this.data.hfCache ||
+				this.data.hfCache.v !== 2 ||
+				!this.data.hfCache.text ||
+				(now - (this.data.settings.lastRatingUpdate || 0) >= ONE_DAY_MS);
+
+			if (needDownload) {
+				console.log('[Arena Manager] Скачивание полных рейтингов с Hugging Face...');
+
+				const fetchAllOverall = async (baseUrl) => {
+					const allRows = [];
+					for (let start = 0; start < 1500; start += 400) {
+						const pages = await Promise.all(
+							[0, 100, 200, 300].map(d => fetchJson(`${baseUrl}&offset=${start + d}&limit=100`))
+						);
+						let done = false;
+						for (const page of pages) {
+							const rows = (page?.rows || []).map(r => r.row);
+							if (rows.length === 0) { done = true; break; }
+							const overall = rows.filter(r => !r.category || r.category === 'overall');
+							allRows.push(...overall);
+							if (rows.length < 100 || (overall.length === 0 && allRows.length > 0)) {
+								done = true;
+								break;
+							}
+						}
+						if (done) break;
+					}
+					return allRows;
+				};
+
+				const [textRows, searchRows] = await Promise.all([
+					fetchAllOverall(HF_ARENA_TEXT_URL),
+					fetchAllOverall(HF_ARENA_SEARCH_URL)
+				]);
+
+				if (textRows.length > 0 || searchRows.length > 0) {
+					this.data.hfCache = {
+						v: 2,
+						text: textRows,
+						search: searchRows
+					};
+					this.data.settings.lastRatingUpdate = now;
+					this.save();
+					console.log(`[Arena Manager] Кэш рейтингов сохранён (Text: ${textRows.length}, Search: ${searchRows.length})`);
+				}
+			}
+
+			// 2. ПРИМЕНЕНИЕ ИЗ КЭША
+			if (!this.data.hfCache) return;
+
+			const textRows = this.data.hfCache.text || [];
+			const searchRows = this.data.hfCache.search || [];
+
+			const normalize = (str) => (str || '')
+				.toLowerCase()
+				.replace(/[\(\)]/g, ' ')
+				.replace(/:0\b/g, '.0')
+				.replace(/[:_]/g, '-')
+				.replace(/\s+/g, '-')
+				.replace(/-+/g, '-')
+				.replace(/^-|-$/g, '');
+
+			const clean = str => normalize(str).replace(/[^a-z0-9]/g, '');
+			const TIERS = ['high', 'max', 'medium', 'low', 'lite', 'thinking', 'grounding'];
+
+			const findScore = (modelName, list, isSearchCategory = false) => {
+				if (!list || list.length === 0) return null;
+
+				const normTarget = normalize(modelName);
+				const normTargets = [normTarget];
+				// В Search-таблице HF слово "search" в имени часто опущено ("GPT-6 Luna (Max)" <-> "gpt-6-luna-search-max")
+				if (isSearchCategory && normTarget.includes('search')) {
+					const withoutSearch = normTarget.replace(/(^|-)search(-|$)/g, '$1$2').replace(/-+/g, '-').replace(/^-|-$/g, '');
+					if (withoutSearch && withoutSearch !== normTarget) normTargets.push(withoutSearch);
+				}
+
+				const targetHasSearchWord = /(^|-)(search|grounding)(-|$)/.test(normTarget);
+				const targetTokens = normTarget.split('-');
+				const targetTiers = TIERS.filter(t => targetTokens.includes(t));
+
+				const isCompatible = (normLb) => {
+					const lbTokens = normLb.split('-');
+					if (!isSearchCategory && targetHasSearchWord && !lbTokens.some(t => t === 'search' || t === 'grounding')) {
+						return false;
+					}
+					if (targetTiers.length > 0) {
+						const lbTiers = TIERS.filter(t => lbTokens.includes(t));
+						if (lbTiers.length > 0 && lbTiers.join(',') !== targetTiers.join(',')) return false;
+					} else {
+						if (lbTokens.includes('grounding')) return false;
+					}
+					return true;
+				};
+
+				for (const nt of normTargets) {
+					const ct = nt.replace(/[^a-z0-9]/g, '');
+					const match = list.find(m => clean(m.model_name) === ct);
+					if (match) return match.rating ?? null;
+				}
+
+				const stripNoise = s => normalize(s)
+					.replace(/-preview\b/g, '')
+					.replace(/-\d{4}-?\d{2}-?\d{2}\b/g, '')
+					.replace(/-\d{8}\b/g, '')
+					.replace(/[^a-z0-9]/g, '');
+
+				for (const nt of normTargets) {
+					const bt = stripNoise(nt);
+					if (bt.length < 5) continue;
+					const match = list.find(m => {
+						const normLb = normalize(m.model_name);
+						return isCompatible(normLb) && stripNoise(normLb) === bt;
+					});
+					if (match) return match.rating ?? null;
+				}
+
+				for (const nt of normTargets) {
+					const ct = nt.replace(/[^a-z0-9]/g, '');
+					if (ct.length < 7) continue;
+					const match = list.find(m => {
+						const normLb = normalize(m.model_name);
+						if (!isCompatible(normLb)) return false;
+						const clb = normLb.replace(/[^a-z0-9]/g, '');
+						return clb.length >= 7 && (clb.includes(ct) || ct.includes(clb));
+					});
+					if (match) return match.rating ?? null;
+				}
+
+				return null;
+			};
+
+			let updatedCount = 0;
+			Object.keys(this.data.models).forEach(name => {
+				const model = this.data.models[name];
+				if (!model.ratings) model.ratings = {};
+				const modes = Array.isArray(model.modes) ? model.modes : ['text'];
+
+				const tScore = modes.includes('text') ? findScore(name, textRows, false) : null;
+				const sScore = modes.includes('search') ? findScore(name, searchRows, true) : null;
+
+				model.ratings.text = tScore !== null ? Math.round(tScore) : null;
+				model.ratings.search = sScore !== null ? Math.round(sScore) : null;
+
+				if (tScore !== null || sScore !== null) updatedCount++;
+			});
+
+			this.save();
+			console.log(`[Arena Manager] Рейтинги применены к ${updatedCount} из ${Object.keys(this.data.models).length} моделей.`);
+		}
+    } // Закрытие DataManager
 
     // ==================== 5. 扫描器 ====================
     class Scanner {
@@ -2466,7 +2666,8 @@
             this.visibleSubMode = 'text';
             this.viewMode = 'grid';
             this.filter = { search: '', org: 'all', imageType: 'all', hasVision: 'all' };
-            this.sort = { by: 'org', order: 'asc' };
+            const [sortBy, sortOrder] = (this.dm.data.settings.sortBy || 'rating-desc').split('-');
+            this.sort = { by: sortBy, order: sortOrder || 'asc' };
             this.isMultiSelectMode = false;
             this.selectedModels = new Set();
             this.multiSelectBackup = new Map();
@@ -2483,6 +2684,27 @@
             const lang = this.dm.getLanguage();
             return I18N[lang]?.ui?.[key] || I18N['zh-CN'].ui[key] || key;
         }
+
+		getModelRating(model, modeOverride = null) {
+			if (!model || !model.ratings) return null;
+
+			// Если явно запрошен конкретный режим (вкладка Text, Search и т.д.)
+			if (modeOverride) return model.ratings[modeOverride] ?? null;
+
+			if (this.currentMode === 'text') return model.ratings.text ?? null;
+			if (this.currentMode === 'search') return model.ratings.search ?? null;
+			if (this.currentMode === 'code') return model.ratings.code ?? null;
+
+			// Если мы на вкладке "Все", "Избранное" или "Видимые":
+			// Сначала пробуем режим текущей страницы Arena (текст или поиск)
+			const activePageMode = ModeDetector.detect() || 'text';
+			if (model.ratings[activePageMode]) {
+				return model.ratings[activePageMode];
+			}
+
+			// Если для текущего режима Arena очков нет, берем ЛЮБОЙ доступный рейтинг этой модели:
+			return model.ratings.text ?? model.ratings.search ?? model.ratings.code ?? null;
+		}
 
         init() {
             this.injectStyles();
@@ -2642,6 +2864,7 @@
                 .lmm-tag.imgtype { background: #fce7f3; color: #9d174d; }
                 .lmm-tag.vision { background: #e0f2fe; color: #0369a1; }
                 .lmm-tag.group { background: #f0fdf4; color: #15803d; }
+                .lmm-tag.rating { background: #fef3c7; color: #b45309; font-weight: 600; font-variant-numeric: tabular-nums; }
                 @media (prefers-color-scheme: dark) {
                     .lmm-tag.org { background: #3730a3; color: #c7d2fe; }
                     .lmm-tag.mode { background: #78350f; color: #fef3c7; }
@@ -2649,6 +2872,7 @@
                     .lmm-tag.imgtype { background: #831843; color: #fbcfe8; }
                     .lmm-tag.vision { background: #0c4a6e; color: #bae6fd; }
                     .lmm-tag.group { background: #14532d; color: #bbf7d0; }
+                    .lmm-tag.rating { background: #78350f; color: #fde68a; }
                 }
                 .lmm-card-actions { position: absolute; top: 4px; right: 4px; display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s; }
                 .lmm-card:hover .lmm-card-actions { opacity: 1; }
@@ -2661,16 +2885,16 @@
                 .lmm-stat b { color: var(--lmm-text); }
                 .lmm-empty { text-align: center; padding: 30px 20px; color: var(--lmm-text2); }
                 .lmm-empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
-                .lmm-toast { position: fixed; top: 60px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--lmm-bg); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 100001; animation: lmm-in 0.25s ease; border-left: 3px solid var(--lmm-primary); font-size: 13px; max-width: 350px; }
+                .lmm-toast { position: fixed; top: 60px; right: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--lmm-bg); color: var(--lmm-text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); z-index: 100001; animation: lmm-in 0.25s ease; border-left: 3px solid var(--lmm-primary); font-size: 13px; max-width: 350px; }
                 .lmm-toast-success { border-left-color: var(--lmm-success); }
                 .lmm-toast-warning { border-left-color: var(--lmm-warning); }
                 @keyframes lmm-in { from { transform: translateX(100%); opacity: 0; } }
                     .lmm-toast-x { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--lmm-text2); }
-                .lmm-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: var(--lmm-bg); border-radius: 10px; padding: 16px; z-index: 100002; min-width: 320px; max-width: 90vw; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2); opacity: 0; visibility: hidden; transition: all 0.2s; pointer-events: none; }
+                .lmm-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95); background: var(--lmm-bg); color: var(--lmm-text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border-radius: 10px; padding: 16px; z-index: 100002; min-width: 320px; max-width: 90vw; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.2); opacity: 0; visibility: hidden; transition: all 0.2s; pointer-events: none; }
                 .lmm-modal.open { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); pointer-events: auto; }
                 .lmm-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100001; opacity: 0; visibility: hidden; transition: all 0.2s; pointer-events: none; }
                 .lmm-modal-overlay.open { opacity: 1; visibility: visible; pointer-events: auto; }
-                .lmm-modal-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+                .lmm-modal-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--lmm-text); }
                 .lmm-modal-body { margin-bottom: 14px; }
                 .lmm-modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
                 .lmm-form-group { margin-bottom: 12px; }
@@ -2698,7 +2922,7 @@
                 .lmm-setting-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--lmm-border); }
                 .lmm-setting-row:last-child { border-bottom: none; }
                 .lmm-setting-info { flex: 1; }
-                .lmm-setting-title { font-weight: 500; margin-bottom: 2px; }
+                .lmm-setting-title { font-weight: 500; margin-bottom: 2px; color: var(--lmm-text); }
                 .lmm-setting-desc { font-size: 11px; color: var(--lmm-text2); }
                 .lmm-detail-row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--lmm-border); }
                 .lmm-detail-row:last-child { border-bottom: none; }
@@ -2725,9 +2949,15 @@
                 .lmm-card-name .lmm-org-icon { width: 14px; height: 14px; }
 
                 .lmm-dynamic-svg { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; }
-                .lmm-dynamic-svg svg { width: 100%; height: 100%; }
+                .lmm-dynamic-svg svg { width: 100%; height: 100%; color: var(--lmm-text) !important; }
                 .lmm-sidebar-item .lmm-dynamic-svg { width: 14px; height: 14px; }
                 .lmm-card-name .lmm-dynamic-svg { width: 14px; height: 14px; }
+
+                /* Белый логотип превращается в чёткий тёмный без поломки цветных градиентов */
+                .lmm-invert-svg { filter: invert(1) brightness(0.2); }
+                @media (prefers-color-scheme: dark) {
+                    .lmm-invert-svg { filter: none; }
+                }
             `);
         }
 
@@ -2946,6 +3176,8 @@
                         <option value="starred-desc" data-i18n="starredFirst" data-icon="⭐"></option>
                         <option value="name-asc" data-i18n="nameAZ" data-icon="🔤"></option>
                         <option value="name-desc" data-i18n="nameZA" data-icon="🔤"></option>
+                        <option value="rating-desc" data-i18n="ratingDesc" data-icon="🏆"></option>
+                        <option value="rating-asc" data-i18n="ratingAsc" data-icon="📉"></option>
                      </select>
                     <div class="lmm-view-toggle">
                         <button class="lmm-view-btn active" data-view="grid" title="Grid">⊞</button>
@@ -3690,9 +3922,13 @@
             };
 
             this.$('#lmm-org').onchange = e => { this.filter.org = e.target.value; this.refresh(); };
-            this.$('#lmm-sort').onchange = e => {
+            const sortSelect = this.$('#lmm-sort');
+            sortSelect.value = this.dm.data.settings.sortBy || 'rating-desc';
+            sortSelect.onchange = e => {
                 const [by, order] = e.target.value.split('-');
                 this.sort = { by, order: order || 'asc' };
+                this.dm.data.settings.sortBy = e.target.value;
+                this.dm.save();
                 this.refresh();
             };
 
@@ -3780,7 +4016,7 @@
 
         toggle() { this.isOpen ? this.close() : this.open(); }
 
-        open() {
+open() {
             this.isOpen = true;
             this.loadVisibleLogos();
             this.panel.classList.add('open');
@@ -3790,6 +4026,9 @@
             this.updateSubbar();
             this.refresh();
             this.updateSidebar();
+            this.dm.updateRatings().then(() => {
+                if (this.isOpen) this.refresh();
+            });
         }
 
         close() {
@@ -4326,6 +4565,13 @@
                     if (!a.starred && b.starred) return 1;
                     return a.name.localeCompare(b.name);
                 }
+				if (this.sort.by === 'rating') {
+					const rA = this.getModelRating(a) ?? -9999;
+					const rB = this.getModelRating(b) ?? -9999;
+					let c = rA - rB;
+					if (c === 0) c = a.name.localeCompare(b.name);
+					return this.sort.order === 'desc' ? -c : c;
+				}
                 let c = 0;
                 if (this.sort.by === 'name') c = a.name.localeCompare(b.name);
                 else if (this.sort.by === 'org') {
@@ -4442,7 +4688,7 @@
             this.groupSelectModal.classList.remove('open');
         }
 
-        saveLogoCache() {
+saveLogoCache() {
             GM_setValue(LOGO_CACHE_KEY, JSON.stringify(this.logoCache));
         }
 
@@ -4457,7 +4703,9 @@
         getOrgLogoHtml(company, fallbackIcon = '❔', svgHtml = '') {
             const svg = (this.dm.data.orgSvg || {})[company] || svgHtml;
             if (svg) {
-                return `<span class="lmm-dynamic-svg">${this.uniqueSvgIds(svg)}</span>`;
+                // Помечаем белые иконки для авто-инверсии
+                const isWhiteLogo = ['OpenAI', 'SpaceXAI', 'xAI', 'Ideogram', 'StepFun', 'Moonshot', 'Amazon', 'Black Forest Labs'].includes(company);
+                return `<span class="lmm-dynamic-svg ${isWhiteLogo ? 'lmm-invert-svg' : ''}">${this.uniqueSvgIds(svg)}</span>`;
             }
             const rule = COMPANY_RULES.find(r => r.company === company);
             if (rule) {
@@ -4469,6 +4717,7 @@
             }
             return fallbackIcon;
         }
+
 
         async loadLogo(orgName) {
             if (orgName in this.logoCache) return this.logoCache[orgName];
@@ -5000,6 +5249,10 @@
                     const visionTag = m.vision === true ? `<span class="lmm-tag vision">👓</span>` : '';
                     const modelGroups = this.dm.getModelGroups(m.name);
                     const groupTags = modelGroups.slice(0, 2).map(() => `<span class="lmm-tag group">📁</span>`).join('');
+					const currentRating = this.getModelRating(m);
+					const ratingTag = currentRating
+					    ? `<span class="lmm-tag rating" title="Arena Elo Score">🏆 ${Math.round(currentRating)}</span>`
+					    : '';
 
                     const isSelected = this.selectedModels.has(m.name);
                     const showCheck = this.isMultiSelectMode;
@@ -5029,6 +5282,7 @@
                                     ${imgTypeTag}
                                     ${visionTag}
                                     ${groupTags}
+                                    ${ratingTag}
                                     ${m.isNew ? `<span class="lmm-tag new">${this.t('newFound')}</span>` : ''}
                                 </div>
                                 ${noteHtml}
@@ -5192,6 +5446,18 @@
                         ` : `<span style="color:var(--lmm-text2);font-size:11px">${this.t('noGroupHint')}</span>`}
                     </span>
                 </div>
+				<div class="lmm-detail-row">
+					<span class="lmm-detail-label">Text Elo</span>
+					<span class="lmm-detail-value">
+						${m.ratings?.text ? `<span class="lmm-tag rating">🏆 ${m.ratings.text}</span>` : '<span style="color:var(--lmm-text2)">—</span>'}
+					</span>
+				</div>
+				<div class="lmm-detail-row">
+					<span class="lmm-detail-label">Search Elo</span>
+					<span class="lmm-detail-value">
+						${m.ratings?.search ? `<span class="lmm-tag rating">🔍 ${m.ratings.search}</span>` : '<span style="color:var(--lmm-text2)">—</span>'}
+					</span>
+				</div>
                 <div class="lmm-detail-row" style="flex-direction:column;align-items:stretch">
                     <span class="lmm-detail-label" style="margin-bottom:4px">${this.t('note')}</span>
                     <textarea class="lmm-form-input" id="lmm-edit-note" rows="2" placeholder="${this.t('notePlaceholder')}" style="resize:vertical">${this.esc(m.note || '')}</textarea>
@@ -5254,11 +5520,14 @@
             const note = body.querySelector('#lmm-edit-note').value.trim();
             const starred = body.querySelector('#lmm-edit-starred').classList.contains('on');
 
-            const allGroups = this.dm.getGroupNames();
-            const selectedGroups = [];
-            body.querySelectorAll('#lmm-edit-groups .lmm-checkbox-item.checked').forEach(item => {
-                selectedGroups.push(item.dataset.group);
-            });
+			const currentModel = this.dm.getModel(this.editingModel);
+			const ratings = currentModel?.ratings || {};
+
+			const allGroups = this.dm.getGroupNames();
+			const selectedGroups = [];
+			body.querySelectorAll('#lmm-edit-groups .lmm-checkbox-item.checked').forEach(item => {
+				selectedGroups.push(item.dataset.group);
+			});
 
             allGroups.forEach(g => {
                 if (selectedGroups.includes(g)) {
@@ -5273,7 +5542,8 @@
                 companyManual: company !== '',
                 icon: icon || this.dm.getModel(this.editingModel).icon,
                 note: note,
-                starred: starred
+				starred: starred,
+				ratings: ratings // <-- Сохраняем объект рейтингов
             });
 
             this.closeEditModal();
@@ -5433,7 +5703,11 @@
         dm.onChange = () => ui.triggerSyncOnChange();
         window.addEventListener('pagehide', () => dm.flush());
         ui.init();
-        scanner.onScanComplete = () => { if (ui.isOpen) ui.refreshAll(); };
+        scanner.onScanComplete = () => {
+            dm.updateRatings().then(() => {
+                if (ui.isOpen) ui.refreshAll();
+            });
+        };
         scanner.startObserving();
         setTimeout(() => scanner.scan(), 2000);
         // 异步加载远程配置并刷新
@@ -5442,6 +5716,12 @@
             scanner.scan();
             if (ui.isOpen) ui.refreshAll();
         });
+		// Фоновое обновление рейтингов раз в сутки
+		dm.updateRatings().then(() => {
+			if (ui.isOpen) {
+				ui.refresh();
+			}
+		});
     }
 
     if (document.readyState === 'loading') {
